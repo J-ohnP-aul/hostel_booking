@@ -65,11 +65,8 @@ def register(request):
       # Save the User object
       new_user.save()
       Profile.objects.create(user=new_user)
-      return render(
-        request, 
-        'account/register_done.html', 
-        {'new_user': new_user}
-      )
+      login(request, new_user)
+      return redirect('dashboard')
   else:
     user_form = UserRegistrationForm()
   return render(
