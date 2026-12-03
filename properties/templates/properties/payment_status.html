@@ -2,6 +2,20 @@
 {% block title %}Payment status · Staywell{% endblock %}
 {% block content %}
 {% if payment.status == 'requested' or payment.status == 'pending' %}
+  <style>
+    @keyframes payment-status-rotate {
+      to { transform: rotate(360deg); }
+    }
+
+    .payment-status-spinner {
+      animation: payment-status-rotate 1.2s linear infinite;
+      transform-origin: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .payment-status-spinner { animation: none; }
+    }
+  </style>
   <script>
     window.setTimeout(() => window.location.reload(), 10000);
   </script>
@@ -18,7 +32,17 @@
     </div>
     <p class="mt-4 text-3xl font-bold tabular-nums">KES {{ payment.amount_kes }}</p>
     {% if payment.status == 'requested' or payment.status == 'pending' %}
-      <p class="mt-4 text-base-content/70">Check your phone for the M-Pesa prompt and enter your PIN. After approving, refresh this page to see whether Daraja confirmed the transaction.</p>
+      <div class="mt-5 flex items-start gap-4 rounded-box border border-base-300 bg-base-200/60 p-4" role="status" aria-live="polite">
+        <svg class="payment-status-spinner mt-1 h-7 w-7 shrink-0 text-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" class="opacity-25" />
+          <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        </svg>
+        <div class="space-y-1">
+          <p class="font-semibold">Waiting for M-Pesa confirmation</p>
+          <p class="text-sm text-base-content/70">Check your phone for the payment prompt and enter your M-Pesa PIN.</p>
+          <p class="text-sm text-base-content/60">We’ll check the payment status automatically.</p>
+        </div>
+      </div>
     {% elif payment.status == 'succeeded' %}
       <p class="mt-4 text-base-content/70">Payment confirmed{% if payment.mpesa_receipt %}. M-Pesa receipt: <strong>{{ payment.mpesa_receipt }}</strong>{% endif %}.</p>
     {% elif payment.status == 'failed' %}
