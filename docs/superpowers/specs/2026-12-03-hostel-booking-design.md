@@ -40,6 +40,7 @@ server callback is authoritative.
 - A pending initial payment holds a unit for a short fixed window (proposed:
   10 minutes). Expired holds do not block new bookings, even if no cleanup job
   has run yet.
+
 - An active tenancy remains attached to the unit when rent is late or a later
   payment fails. Staff decide when the tenancy ends; late payment alone never
   makes the unit available.
