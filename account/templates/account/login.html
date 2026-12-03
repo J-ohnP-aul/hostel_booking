@@ -1,0 +1,51 @@
+{% extends "base.html" %} {% block title %}Log in · Hostel Booking{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-lg">
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-6 p-6 sm:p-9">
+      <div class="space-y-2">
+        <p
+          class="text-sm font-semibold uppercase tracking-widest text-base-content/60"
+        >
+          Welcome back
+        </p>
+        <h1 class="card-title text-3xl">Log in to your account</h1>
+        <p class="text-base-content/70">
+          Sign in to manage your hostel booking profile.
+        </p>
+      </div>
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+        {% if form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <div>
+            {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %} {% for field in form %}
+        <fieldset class="fieldset gap-1">
+          <label class="fieldset-legend" for="{{ field.id_for_label }}"
+            >{{ field.label }}</label
+          >
+          {{ field }} {% for error in field.errors %}
+          <p class="text-sm text-error">{{ error }}</p>
+          {% endfor %}
+        </fieldset>
+        {% endfor %}
+        <button class="btn btn-neutral mt-2 w-full" type="submit">
+          Log in
+        </button>
+      </form>
+      <p class="text-center text-sm text-base-content/70">
+        New to Staywell?
+        <a class="link font-semibold" href="{% url 'signup' %}"
+          >Create an account</a
+        >
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

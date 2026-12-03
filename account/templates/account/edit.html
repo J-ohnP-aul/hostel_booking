@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}
+Edit profile · Hostel Booking
+{% endblock %}
+
+{% block content %}
+<section class="mx-auto max-w-2xl">
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-6 p-6 sm:p-9">
+      <div class="space-y-2">
+        <p
+          class="text-sm font-semibold uppercase tracking-widest text-base-content/60"
+        >
+          Your account
+        </p>
+        <h1 class="card-title text-3xl">Edit your profile</h1>
+        <p class="text-base-content/70">
+          Update the personal details connected to your account.
+        </p>
+      </div>
+      <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        {% if user_form.non_field_errors or profile_form.non_field_errors %}
+        <div class="alert alert-error" role="alert">
+          <div>
+            {% for error in user_form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+            {% for error in profile_form.non_field_errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <fieldset class="space-y-4">
+          <legend class="text-lg font-semibold">Account information</legend>
+          {% for field in user_form %}
+          <div class="fieldset gap-1">
+            <label class="fieldset-legend" for="{{ field.id_for_label }}"
+              >{{ field.label }}</label
+            >
+            {{ field }}
+            {% for error in field.errors %}
+            <p class="text-sm text-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </fieldset>
+        <fieldset class="space-y-4">
+          <legend class="text-lg font-semibold">Profile details</legend>
+          {% for field in profile_form %}
+          <div class="fieldset gap-1">
+            <label class="fieldset-legend" for="{{ field.id_for_label }}"
+              >{{ field.label }}</label
+            >
+            {{ field }}
+            {% if field.help_text %}
+            <p class="label">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+            <p class="text-sm text-error">{{ error }}</p>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </fieldset>
+        <div class="flex flex-wrap gap-3">
+          <button class="btn btn-neutral" type="submit">Save changes</button>
+          <a class="btn btn-ghost" href="{% url 'dashboard' %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

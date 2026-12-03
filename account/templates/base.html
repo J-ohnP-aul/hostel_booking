@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Hostel Booking{% endblock %}</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@5"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="min-h-screen bg-base-200 text-base-content">
+    <header class="navbar border-b border-base-300 bg-base-100 px-4 sm:px-8">
+      <div class="navbar-start">
+        <a
+          class="text-lg font-bold tracking-tight"
+          href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}"
+          >Staywell</a
+        >
+      </div>
+      <nav class="navbar-end gap-2" aria-label="Account navigation">
+        {% if user.is_authenticated %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'dashboard' %}"
+          >Dashboard</a
+        >
+        <a class="btn btn-ghost btn-sm" href="{% url 'edit' %}">Profile</a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button class="btn btn-outline btn-sm" type="submit">Log out</button>
+        </form>
+        {% else %}
+        <a class="btn btn-ghost btn-sm" href="{% url 'login' %}">Log in</a>
+        <a class="btn btn-neutral btn-sm" href="{% url 'signup' %}"
+          >Create account</a
+        >
+        {% endif %}
+      </nav>
+    </header>
+    <main class="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
+      {% if messages %}
+      <div class="mb-6 space-y-3" aria-live="polite">
+        {% for message in messages %}
+        <div
+          class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}"
+          role="status"
+        >
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+{% extends "base.html" %} {% block title %}Account created · Hostel Booking{%
+endblock %} {% block content %}
+<section class="mx-auto max-w-2xl">
+  <div class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body items-start gap-5 p-6 sm:p-10">
+      <div class="badge badge-success badge-outline">You're all set</div>
+      <h1 class="text-3xl font-bold">Welcome, {{ new_user.username }}.</h1>
+      <p class="max-w-prose text-base-content/70">
+        Your account and profile have been created. Log in to review your
+        details and continue.
+      </p>
+      <a class="btn btn-neutral" href="{% url 'login' %}">Go to log in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

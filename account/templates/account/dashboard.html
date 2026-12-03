@@ -1,0 +1,65 @@
+{% extends "base.html" %} {% block title %}Your account · Hostel Booking
+{%endblock %} {% block content %}
+<section class="space-y-8">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div class="space-y-2">
+      <p
+        class="text-sm font-semibold uppercase tracking-widest text-base-content/60"
+      >
+        Your account
+      </p>
+      <h1 class="text-3xl font-bold sm:text-4xl">
+        Hello, {{ user.first_name|default:user.username }}.
+      </h1>
+      <p class="text-base-content/70">
+        Your profile details, all in one place.
+      </p>
+    </div>
+    <a class="btn btn-neutral" href="{% url 'edit' %}">Edit profile</a>
+  </div>
+
+  <div class="grid gap-5 md:grid-cols-2">
+    <article class="card border border-base-300 bg-base-100 shadow-sm">
+      <div class="card-body gap-4">
+        <h2 class="card-title">Personal details</h2>
+        <dl class="space-y-3">
+          <div>
+            <dt class="text-sm text-base-content/60">Name</dt>
+            <dd class="font-medium">
+              {{ user.first_name|default:"Not added yet" }} {{ user.last_name }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm text-base-content/60">Email</dt>
+            <dd class="font-medium">
+              {{ user.email|default:"Not added yet" }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-sm text-base-content/60">Date of birth</dt>
+            <dd class="font-medium">
+              {% if user.profile.date_of_birth %} {{
+              user.profile.date_of_birth|date:"F j, Y" }} {% else %} Not added
+              yet {% endif %}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </article>
+    <article class="card border border-base-300 bg-base-100 shadow-sm">
+      <div class="card-body gap-4">
+        <h2 class="card-title">Profile checklist</h2>
+        <p class="text-base-content/70">
+          Add your name, email, date of birth, and an optional profile photo to
+          complete your account.
+        </p>
+        <div class="card-actions">
+          <a class="btn btn-outline" href="{% url 'edit' %}"
+            >Update your details</a
+          >
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}
