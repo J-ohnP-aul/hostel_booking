@@ -1,9 +1,46 @@
+from datetime import timedelta
+
 from django.db import transaction
 from django.utils import timezone
 
 from properties.models import Booking
 
 from .models import DarajaPayment
+
+
+PAYMENT_CONFIRMATION_TIMEOUT = timedelta(minutes=2)
+
+
+def expire_stale_payment_attempts():
+    """Close pending requests that never received a Daraja callback."""
+    now = timezone.now()
+    cutoff = now - PAYMENT_CONFIRMATION_TIMEOUT
+    stale_ids = list(DarajaPayment.objects.filter(
+        status__in=[DarajaPayment.Status.REQUESTED, DarajaPayment.Status.PENDING],
+        created_at__lte=cutoff,
+    ).values_list('pk', flat=True))
+
+    for payment_id in stale_ids:
+        with transaction.atomic():
+            payment = DarajaPayment.objects.select_for_update().select_related('booking').get(pk=payment_id)
+            if payment.status not in [DarajaPayment.Status.REQUESTED, DarajaPayment.Status.PENDING]:
+                continue
+            if payment.created_at > cutoff:
+                continue
+
+            payment.status = DarajaPayment.Status.EXPIRED
+            payment.result_description = 'No payment confirmation was received within 2 minutes. This request expired.'
+            payment.completed_at = now
+            payment.save(update_fields=['status', 'result_description', 'completed_at'])
+
+            if (
+                payment.billing_period == 'initial'
+                and payment.booking.status == Booking.Status.PENDING_PAYMENT
+            ):
+                Booking.objects.filter(
+                    pk=payment.booking_id,
+                    status=Booking.Status.PENDING_PAYMENT,
+                ).update(status=Booking.Status.EXPIRED, hold_expires_at=None)
 
 
 def mark_payment_request(payment_id, response):

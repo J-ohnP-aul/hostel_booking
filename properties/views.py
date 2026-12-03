@@ -77,6 +77,7 @@ def _property_queryset():
 
 @staff_required
 def management_dashboard(request):
+    expire_pending_holds()
     properties = _set_property_unit_statuses(_property_queryset().all())
     units = Unit.objects.select_related('appartment').prefetch_related('bookings')
     for unit in units:
@@ -101,6 +102,7 @@ def management_dashboard(request):
 
 @login_required
 def property_catalog(request):
+    expire_pending_holds()
     properties = _set_property_unit_statuses(_property_queryset().all())
     properties = [property_obj for property_obj in properties if property_obj.available_units]
     return render(request, 'properties/property_catalog.html', {'properties': properties})
@@ -108,6 +110,7 @@ def property_catalog(request):
 
 @login_required
 def property_detail(request, pk):
+    expire_pending_holds()
     property_obj = get_object_or_404(_property_queryset(), pk=pk)
     _set_property_unit_statuses([property_obj])
     return render(request, 'properties/property_detail.html', {
@@ -229,6 +232,7 @@ def monthly_rent_payment(request, booking_id):
 
 @login_required
 def payment_attempt_status(request, payment_id):
+    expire_pending_holds()
     profile, _ = Profile.objects.get_or_create(user=request.user)
     payment = get_object_or_404(
         DarajaPayment.objects.select_related('booking', 'booking__unit', 'booking__unit__appartment'),

@@ -29,6 +29,9 @@ def month_after(day, anchor_day=None):
 
 
 def expire_pending_holds(unit_id=None):
+    from payment.services import expire_stale_payment_attempts
+
+    expire_stale_payment_attempts()
     now = timezone.now()
     expired = Booking.objects.filter(
         status=Booking.Status.PENDING_PAYMENT,

@@ -1,6 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Payment status · Staywell{% endblock %}
 {% block content %}
+{% if payment.status == 'requested' or payment.status == 'pending' %}
+  <script>
+    window.setTimeout(() => window.location.reload(), 10000);
+  </script>
+{% endif %}
 <section class="mx-auto max-w-xl space-y-5">
   <div>
     <h1 class="text-3xl font-bold tracking-tight">Payment status</h1>
@@ -18,6 +23,8 @@
       <p class="mt-4 text-base-content/70">Payment confirmed{% if payment.mpesa_receipt %}. M-Pesa receipt: <strong>{{ payment.mpesa_receipt }}</strong>{% endif %}.</p>
     {% elif payment.status == 'failed' %}
       <p class="mt-4 text-base-content/70">The payment was not completed. You can try again from My tenancy or choose another available unit.</p>
+    {% elif payment.status == 'expired' %}
+      <p class="mt-4 text-base-content/70">No payment confirmation arrived within two minutes, so this request expired. If M-Pesa deducted money or you approved the prompt, do not pay again; contact staff to reconcile it. Otherwise, you can start a new payment.</p>
     {% else %}
       <p class="mt-4 text-base-content/70">We could not confirm the request yet. Do not start another payment; staff will check the transaction. The unit remains held while its status is reviewed.</p>
     {% endif %}
