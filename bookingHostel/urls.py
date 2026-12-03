@@ -15,7 +15,9 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
+from django.conf import settings
 from django.urls import path, include
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -23,3 +25,9 @@ urlpatterns = [
     path('properties/', include('properties.urls')),
     path('payments/', include('payment.urls')),
 ]
+
+if settings.DEBUG:
+    urlpatterns += [
+        path('media/images/<path:path>', serve, {'document_root': settings.MEDIA_ROOT / 'images'}),
+        path('media/users/<path:path>', serve, {'document_root': settings.MEDIA_ROOT / 'users'}),
+    ]

@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,13 +22,18 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-e--x78#d2wl+h7i1g61aztun7idaez(bjin#p6sg8^%by4q#c)'
+DEBUG = os.environ.get('DJANGO_DEBUG', 'true').lower() == 'true'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise ImproperlyConfigured('Set DJANGO_SECRET_KEY when DEBUG is false.')
+    SECRET_KEY = 'django-insecure-local-development-only'
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
 
 
 # Application definition
@@ -111,7 +118,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Africa/Nairobi'
 
 USE_I18N = True
 
@@ -125,6 +132,21 @@ STATIC_URL = 'static/'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR
+
+# Configure these values in the deployment environment. Leave credentials out
+# of source control; sandbox is the safe default until production access is ready.
+DARAJA_ENVIRONMENT = os.environ.get('DARAJA_ENVIRONMENT', 'sandbox').lower()
+DARAJA_BASE_URL = (
+    'https://api.safaricom.co.ke'
+    if DARAJA_ENVIRONMENT == 'production'
+    else 'https://sandbox.safaricom.co.ke'
+)
+DARAJA_CONSUMER_KEY = os.environ.get('DARAJA_CONSUMER_KEY', '')
+DARAJA_CONSUMER_SECRET = os.environ.get('DARAJA_CONSUMER_SECRET', '')
+DARAJA_SHORTCODE = os.environ.get('DARAJA_SHORTCODE', '')
+DARAJA_PASSKEY = os.environ.get('DARAJA_PASSKEY', '')
+DARAJA_CALLBACK_URL = os.environ.get('DARAJA_CALLBACK_URL', '')
+DARAJA_TRANSACTION_TYPE = os.environ.get('DARAJA_TRANSACTION_TYPE', 'CustomerPayBillOnline')
 
 
 # Email

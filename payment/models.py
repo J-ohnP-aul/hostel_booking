@@ -9,6 +9,8 @@ class DarajaPayment(models.Model):
     SUCCEEDED = 'succeeded', 'Succeeded'
     FAILED = 'failed', 'Failed'
     EXPIRED = 'expired', 'Expired'
+    UNKNOWN = 'unknown', 'Awaiting reconciliation'
+    MANUAL_REVIEW = 'manual_review', 'Manual review required'
 
   booking = models.ForeignKey(
     'properties.Booking',
@@ -20,7 +22,7 @@ class DarajaPayment(models.Model):
   attempt_number = models.PositiveSmallIntegerField(default=1)
   amount_kes = models.PositiveIntegerField(validators=[MinValueValidator(1)])
   phone_number = models.CharField(max_length=12)
-  status = models.CharField(max_length=12, choices=Status.choices, default=Status.REQUESTED)
+  status = models.CharField(max_length=16, choices=Status.choices, default=Status.REQUESTED)
   merchant_request_id = models.CharField(max_length=100, blank=True)
   checkout_request_id = models.CharField(max_length=100, blank=True, null=True, unique=True)
   mpesa_receipt = models.CharField(max_length=30, blank=True, null=True, unique=True)

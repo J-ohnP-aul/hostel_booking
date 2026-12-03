@@ -45,6 +45,8 @@ def user_login(request):
 
 @login_required
 def dashboard(request):
+  if request.user.is_staff:
+    return redirect('property_dashboard')
   Profile.objects.get_or_create(user=request.user)
   return render(
     request, 

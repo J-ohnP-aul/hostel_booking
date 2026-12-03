@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Available properties · Staywell{% endblock %}
+{% block content %}
+<section class="space-y-7">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Available properties</h1>
+    <p class="mt-2 text-base-content/70">Choose a property to compare units and monthly rent.</p>
+  </div>
+  <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for property in properties %}
+      <article class="card overflow-hidden border border-base-300 bg-base-100">
+        <figure class="aspect-[4/3] bg-base-300">
+          {% if property.image %}
+            <img class="h-full w-full object-cover" src="{{ property.image.url }}" alt="{{ property.name }}" />
+          {% else %}
+            <div class="flex h-full w-full items-center justify-center text-sm text-base-content/60">No property image</div>
+          {% endif %}
+        </figure>
+        <div class="card-body gap-3">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="card-title">{{ property.name }}</h2>
+            <span class="badge badge-success badge-outline">{{ property.available_unit_count }} available</span>
+          </div>
+          <p class="line-clamp-3 text-sm text-base-content/70">{{ property.description|default:"Explore the available units at this property." }}</p>
+          <div class="card-actions justify-end pt-2">
+            <a class="btn btn-primary btn-sm" href="{% url 'property_detail' property.pk %}">View units</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rounded-box border border-base-300 bg-base-100 p-8 sm:col-span-2 lg:col-span-3">
+        <h2 class="text-lg font-semibold">No properties available right now</h2>
+        <p class="mt-2 text-base-content/70">Please check back later for available units.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

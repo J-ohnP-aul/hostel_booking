@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ property.name }} · Staywell{% endblock %}
+{% block content %}
+<section class="space-y-7">
+  <a class="link link-hover text-sm" href="{% url 'property_catalog' %}">← All available properties</a>
+  <div class="grid gap-6 md:grid-cols-[1.1fr_1fr] md:items-start">
+    {% if property.image %}
+      <img class="max-h-[26rem] w-full rounded-box object-cover" src="{{ property.image.url }}" alt="{{ property.name }}" />
+    {% endif %}
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{{ property.name }}</h1>
+        {% if property.available_unit_count %}<span class="badge badge-success badge-outline">{{ property.available_unit_count }} available</span>{% endif %}
+      </div>
+      {% if property.description %}<p class="leading-relaxed text-base-content/75">{{ property.description }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="space-y-4">
+    <div>
+      <h2 class="text-xl font-semibold">Units and monthly rent</h2>
+      <p class="mt-1 text-sm text-base-content/65">A booking starts a tenancy. The first full month is paid before it is confirmed.</p>
+    </div>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table table-zebra">
+        <thead><tr><th>Unit</th><th>Description</th><th>Monthly rent</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for unit in units %}
+          <tr>
+            <th class="font-medium">{{ unit.unit_code }}</th>
+            <td>{{ unit.description|default:"—" }}</td>
+            <td>{% if unit.monthly_rent %}KES {{ unit.monthly_rent }} / month{% else %}Not set{% endif %}</td>
+            <td><span class="badge {{ unit.status_badge_class }}">{{ unit.status_label }}</span></td>
+            <td>
+              {% if unit.can_book %}
+                <form class="flex min-w-64 flex-col gap-2 sm:flex-row" method="post" action="{% url 'booking_create' unit.pk %}">
+                  {% csrf_token %}
+                  <label class="sr-only" for="phone-{{ unit.pk }}">M-Pesa phone number for unit {{ unit.unit_code }}</label>
+                  <input id="phone-{{ unit.pk }}" class="input input-bordered input-sm w-full" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX" required />
+                  <button class="btn btn-primary btn-sm shrink-0" type="submit">Book and pay</button>
+                </form>
+              {% else %}<span class="text-sm text-base-content/55">Unavailable</span>{% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="py-8 text-center text-base-content/70">No units have been added to this property yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -3,19 +3,17 @@
 <section class="space-y-8">
   <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
     <div class="space-y-2">
-      <p
-        class="text-sm font-semibold uppercase tracking-widest text-base-content/60"
-      >
-        Your account
-      </p>
       <h1 class="text-3xl font-bold sm:text-4xl">
         Hello, {{ user.first_name|default:user.username }}.
       </h1>
       <p class="text-base-content/70">
-        Your profile details, all in one place.
+        Welcome to Staywell. Find a place that feels like home.
       </p>
     </div>
-    <a class="btn btn-neutral" href="{% url 'edit' %}">Edit profile</a>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'property_catalog' %}">View available properties</a>
+      <a class="btn btn-outline" href="{% url 'edit' %}">Edit profile</a>
+    </div>
   </div>
 
   <div class="grid gap-5 md:grid-cols-2">
@@ -48,15 +46,14 @@
     </article>
     <article class="card border border-base-300 bg-base-100 shadow-sm">
       <div class="card-body gap-4">
-        <h2 class="card-title">Profile checklist</h2>
-        <p class="text-base-content/70">
-          Add your name, email, date of birth, and an optional profile photo to
-          complete your account.
+      <h2 class="card-title">Looking for a place?</h2>
+      <p class="text-base-content/70">
+        Browse properties, compare monthly rent, and check the current status of
+        each unit.
         </p>
         <div class="card-actions">
-          <a class="btn btn-outline" href="{% url 'edit' %}"
-            >Update your details</a
-          >
+        <a class="btn btn-primary" href="{% url 'property_catalog' %}">Browse available properties</a>
+        <a class="btn btn-outline" href="{% url 'my_tenancy' %}">View my tenancy</a>
         </div>
       </div>
     </article>

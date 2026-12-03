@@ -60,6 +60,7 @@ class Booking(models.Model):
   hold_expires_at = models.DateTimeField(blank=True, null=True)
   started_at = models.DateTimeField(blank=True, null=True)
   next_due_date = models.DateField(blank=True, null=True)
+  rent_due_day = models.PositiveSmallIntegerField(default=1)
   ended_at = models.DateTimeField(blank=True, null=True)
   ended_by = models.ForeignKey(
     settings.AUTH_USER_MODEL,

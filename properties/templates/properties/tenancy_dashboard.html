@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Tenancies · Staywell{% endblock %}
+{% block content %}
+<section class="space-y-7">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Tenancies</h1>
+      <p class="mt-2 text-base-content/70">Review current residents, payment records, and tenancy status.</p>
+    </div>
+    <a class="btn btn-outline" href="{% url 'property_dashboard' %}">Property management</a>
+  </div>
+  <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+    <table class="table table-zebra">
+      <thead><tr><th>Resident</th><th>Unit</th><th>Monthly rent</th><th>Next due</th><th>Status</th><th>Latest payment</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <th class="font-medium">{{ booking.user.user.get_full_name|default:booking.user.user.username }}</th>
+            <td>{{ booking.unit.appartment.name }} · {{ booking.unit.unit_code }}</td>
+            <td>KES {{ booking.monthly_rent }}</td>
+            <td>{{ booking.next_due_date|date:"M j, Y"|default:"—" }}</td>
+            <td><span class="badge {% if booking.status == 'active' %}badge-success{% elif booking.status == 'pending_payment' %}badge-warning{% elif booking.status == 'expired' %}badge-ghost{% else %}badge-neutral{% endif %}">{{ booking.get_status_display }}</span></td>
+            <td>
+              {% for payment in booking.payments.all %}
+                <div class="mb-1 whitespace-nowrap text-sm">{% if payment.billing_period == 'initial' %}First month{% else %}{{ payment.billing_period }}{% endif %}: {{ payment.get_status_display }} · KES {{ payment.amount_kes }}{% if payment.mpesa_receipt %} · {{ payment.mpesa_receipt }}{% endif %}</div>
+              {% empty %}—{% endfor %}
+            </td>
+            <td>
+              {% if booking.status == 'active' %}
+                <form method="post" action="{% url 'tenancy_end' booking.pk %}" onsubmit="return confirm('End the tenancy for {{ booking.unit.unit_code|escapejs }}? This makes the unit available again.')">
+                  {% csrf_token %}<button class="btn btn-error btn-outline btn-sm" type="submit">End tenancy</button>
+                </form>
+              {% elif booking.status == 'ended' %}
+                <span class="text-sm text-base-content/60">Ended{% if booking.ended_at %} {{ booking.ended_at|date:"M j, Y" }}{% endif %}</span>
+              {% else %}<span class="text-sm text-base-content/60">—</span>{% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="py-10 text-center text-base-content/70">No bookings or tenancies yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

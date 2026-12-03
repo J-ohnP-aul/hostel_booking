@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}My tenancy · Staywell{% endblock %}
+{% block content %}
+<section class="space-y-7">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">My tenancy</h1>
+    <p class="mt-2 text-base-content/70">View your current unit, monthly rent, and payment history.</p>
+  </div>
+  <div class="space-y-5">
+    {% for booking in bookings %}
+      <article class="rounded-box border border-base-300 bg-base-100 p-5 sm:p-7">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-xl font-semibold">{{ booking.unit.appartment.name }} · Unit {{ booking.unit.unit_code }}</h2>
+              {% if booking.status == 'active' %}<span class="badge badge-success">Active tenancy</span>{% else %}<span class="badge badge-warning">Payment pending</span>{% endif %}
+            </div>
+            <p class="text-base-content/70">Monthly rent: <strong class="text-base-content">KES {{ booking.monthly_rent }}</strong></p>
+            {% if booking.status == 'active' %}
+              <p class="text-sm text-base-content/65">Next rent due: {{ booking.next_due_date|date:"F j, Y" }}{% if booking.rent_is_overdue %} <span class="badge badge-error badge-sm">Overdue</span>{% endif %}</p>
+            {% else %}
+              <p class="text-sm text-base-content/65">Complete the first month’s payment to start this tenancy.</p>
+              {% if booking.latest_payment %}<a class="link link-hover text-sm" href="{% url 'payment_attempt_status' booking.latest_payment.pk %}">Check first payment status</a>{% endif %}
+            {% endif %}
+          </div>
+          {% if booking.payment_pending %}
+            <p class="rounded-box bg-warning/10 p-4 text-sm">Your rent payment is being confirmed. Check the status before trying again.</p>
+          {% elif booking.rent_is_due %}
+            <form method="post" action="{% url 'monthly_rent_payment' booking.pk %}" class="w-full space-y-2 sm:max-w-sm">
+              {% csrf_token %}
+              <label class="label" for="rent-phone-{{ booking.pk }}"><span class="label-text">Pay this month’s rent</span></label>
+              <div class="flex gap-2">
+                <input id="rent-phone-{{ booking.pk }}" class="input input-bordered w-full" name="phone_number" type="tel" inputmode="tel" autocomplete="tel" value="{{ booking.phone_number }}" placeholder="07XX XXX XXX" required />
+                <button class="btn btn-primary shrink-0" type="submit">Pay rent</button>
+              </div>
+            </form>
+          {% endif %}
+        </div>
+        <div class="mt-6 border-t border-base-300 pt-4">
+          <h3 class="font-semibold">Payment history</h3>
+          <div class="mt-3 overflow-x-auto">
+            <table class="table table-sm">
+              <thead><tr><th>Period</th><th>Amount</th><th>Status</th><th>Receipt</th><th>Date</th></tr></thead>
+              <tbody>
+                {% for payment in booking.payments.all %}
+                  <tr>
+                    <td>{% if payment.billing_period == 'initial' %}First month{% else %}{{ payment.billing_period }}{% endif %}</td>
+                    <td>KES {{ payment.amount_kes }}</td>
+                    <td><span class="badge {% if payment.status == 'succeeded' %}badge-success{% elif payment.status == 'failed' %}badge-error{% elif payment.status == 'manual_review' %}badge-error{% else %}badge-warning{% endif %}">{{ payment.get_status_display }}</span></td>
+                    <td>{{ payment.mpesa_receipt|default:"—" }}</td>
+                    <td>{{ payment.created_at|date:"M j, Y H:i" }}</td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="5" class="text-base-content/60">No payment attempts yet.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rounded-box border border-base-300 bg-base-100 p-8">
+        <h2 class="text-lg font-semibold">You don’t have an active tenancy</h2>
+        <p class="mt-2 text-base-content/70">Browse available properties to find a unit.</p>
+        <a class="btn btn-primary mt-5" href="{% url 'property_catalog' %}">Browse properties</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

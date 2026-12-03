@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Payment status · Staywell{% endblock %}
+{% block content %}
+<section class="mx-auto max-w-xl space-y-5">
+  <div>
+    <h1 class="text-3xl font-bold tracking-tight">Payment status</h1>
+    <p class="mt-2 text-base-content/70">{{ payment.booking.unit.appartment.name }} · Unit {{ payment.booking.unit.unit_code }}</p>
+  </div>
+  <div class="rounded-box border border-base-300 bg-base-100 p-6 sm:p-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="text-xl font-semibold">{% if payment.billing_period == 'initial' %}First month{% else %}Rent for {{ payment.billing_period }}{% endif %}</h2>
+      <span class="badge {% if payment.status == 'succeeded' %}badge-success{% elif payment.status == 'failed' or payment.status == 'manual_review' %}badge-error{% else %}badge-warning{% endif %}">{{ payment.get_status_display }}</span>
+    </div>
+    <p class="mt-4 text-3xl font-bold tabular-nums">KES {{ payment.amount_kes }}</p>
+    {% if payment.status == 'requested' or payment.status == 'pending' %}
+      <p class="mt-4 text-base-content/70">Check your phone for the M-Pesa prompt and enter your PIN. After approving, refresh this page to see whether Daraja confirmed the transaction.</p>
+    {% elif payment.status == 'succeeded' %}
+      <p class="mt-4 text-base-content/70">Payment confirmed{% if payment.mpesa_receipt %}. M-Pesa receipt: <strong>{{ payment.mpesa_receipt }}</strong>{% endif %}.</p>
+    {% elif payment.status == 'failed' %}
+      <p class="mt-4 text-base-content/70">The payment was not completed. You can try again from My tenancy or choose another available unit.</p>
+    {% else %}
+      <p class="mt-4 text-base-content/70">We could not confirm the request yet. Do not start another payment; staff will check the transaction. The unit remains held while its status is reviewed.</p>
+    {% endif %}
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a class="btn btn-outline" href="{% url 'payment_attempt_status' payment.pk %}">Refresh status</a>
+      <a class="btn btn-primary" href="{% url 'my_tenancy' %}">My tenancy</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

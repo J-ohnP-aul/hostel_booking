@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Property management · Staywell{% endblock %}
+{% block content %}
+<div class="space-y-10">
+  <section class="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Property management</h1>
+      <p class="mt-2 text-base-content/70">Manage properties, units, monthly rent, and occupancy.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'property_create' %}">Add property</a>
+      <a class="btn btn-outline" href="{% url 'unit_create' %}">Add unit</a>
+      <a class="btn btn-outline" href="{% url 'tenancy_dashboard' %}">Manage tenancies</a>
+    </div>
+  </section>
+
+  <section aria-label="Hostel overview" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div class="rounded-box border border-base-300 bg-base-100 p-4"><p class="text-sm text-base-content/65">Properties</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ property_count }}</p></div>
+    <div class="rounded-box border border-base-300 bg-base-100 p-4"><p class="text-sm text-base-content/65">Units</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ unit_count }}</p></div>
+    <div class="rounded-box border border-base-300 bg-base-100 p-4"><p class="text-sm text-base-content/65">Available units</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ available_unit_count }}</p></div>
+    <div class="rounded-box border border-base-300 bg-base-100 p-4"><p class="text-sm text-base-content/65">Active tenancies</p><p class="mt-1 text-3xl font-semibold tabular-nums">{{ active_tenancy_count }}</p></div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="properties-heading">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="properties-heading" class="text-xl font-semibold">Properties</h2>
+      <a class="link link-hover text-sm" href="{% url 'property_create' %}">Add property</a>
+    </div>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table table-zebra">
+        <thead><tr><th>Property</th><th>Units</th><th>Available</th><th>Description</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {% for property in properties %}
+          <tr>
+            <th class="font-medium">{{ property.name }}</th>
+            <td>{{ property.units.count }}</td>
+            <td>{{ property.available_unit_count }}</td>
+            <td class="max-w-xs truncate">{{ property.description|default:"No description" }}</td>
+            <td><div class="flex justify-end gap-2">
+              <a class="btn btn-ghost btn-sm" href="{% url 'property_edit' property.pk %}">Edit</a>
+              <form method="post" action="{% url 'property_delete' property.pk %}" onsubmit="return confirm('Delete {{ property.name|escapejs }} and its units?')">
+                {% csrf_token %}<button class="btn btn-ghost btn-sm text-error" type="submit">Delete</button>
+              </form>
+            </div></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="py-10 text-center text-base-content/70">No properties yet. Add the first property to start listing units.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-labelledby="units-heading">
+    <div class="flex items-center justify-between gap-4">
+      <h2 id="units-heading" class="text-xl font-semibold">Units</h2>
+      <a class="link link-hover text-sm" href="{% url 'unit_create' %}">Add unit</a>
+    </div>
+    <div class="overflow-x-auto rounded-box border border-base-300 bg-base-100">
+      <table class="table table-zebra">
+        <thead><tr><th>Unit code</th><th>Property</th><th>Monthly rent</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody>
+          {% for unit in units %}
+          <tr>
+            <th class="font-medium">{{ unit.unit_code }}</th>
+            <td>{{ unit.appartment.name }}</td>
+            <td>{% if unit.monthly_rent %}KES {{ unit.monthly_rent }}{% else %}<span class="text-warning">Set rent</span>{% endif %}</td>
+            <td><span class="badge {{ unit.status_badge_class }}">{{ unit.status_label }}</span></td>
+            <td><div class="flex justify-end gap-2">
+              <a class="btn btn-ghost btn-sm" href="{% url 'unit_edit' unit.pk %}">Edit</a>
+              <form method="post" action="{% url 'unit_delete' unit.pk %}" onsubmit="return confirm('Delete unit {{ unit.unit_code|escapejs }}?')">
+                {% csrf_token %}<button class="btn btn-ghost btn-sm text-error" type="submit">Delete</button>
+              </form>
+            </div></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="py-10 text-center text-base-content/70">No units yet. Add a unit and set its monthly rent.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
