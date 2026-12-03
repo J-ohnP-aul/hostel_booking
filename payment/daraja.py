@@ -91,13 +91,14 @@ def initiate_stk_push(payment):
     timestamp = datetime.now(ZoneInfo(settings.TIME_ZONE)).strftime('%Y%m%d%H%M%S')
     password_source = f"{shortcode}{required['DARAJA_PASSKEY']}{timestamp}".encode('utf-8')
     password = base64.b64encode(password_source).decode('ascii')
-    reference = f'HOSTEL{payment.booking_id}'[:12]
+    period_reference = 'INITIAL' if payment.billing_period == 'initial' else payment.billing_period.replace('-', '')
+    reference = f'{payment.booking_id:x}{period_reference}'[-12:]
     payload = {
         'BusinessShortCode': shortcode,
         'Password': password,
         'Timestamp': timestamp,
         'TransactionType': settings.DARAJA_TRANSACTION_TYPE,
-        'Amount': payment.amount_kes,
+        'Amount': str(payment.amount_kes),
         'PartyA': payment.phone_number,
         'PartyB': shortcode,
         'PhoneNumber': payment.phone_number,
